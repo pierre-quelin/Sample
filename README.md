@@ -1,3 +1,5 @@
+**:gb: English** · [:fr: Français](README.fr.md)
+
 # Sample (config-driven local / remote)
 
 A C++ project template based on [Foundation](https://github.com/pierre-quelin/Foundation)
@@ -20,7 +22,30 @@ For the full license text, see: https://opensource.org/license/mit/
 
 `platformName` in the `.ini` is copied to `ApplicationServices::platformName` and selects `Platform.<name>` where present. Nodes without `Platform` are unchanged.
 
-Local exposes selected IO / Serport with `"Bridged": "<BridgeType>"`. Remote uses Ghosts under the same instance paths (e.g. `IOBoard.pres24v`).
+## What each platform does
+
+Both deployment folders use the same `sample` executable and `cfg/main.json`.
+The `platformName` in each `main.ini` selects which platform-specific objects
+that executable creates; Local and Remote are two roles of the same program,
+not separate implementations.
+
+### Local — hardware-facing instance
+
+Creates the Esplora `IOBoard` and opens the real `Serport` device configured by
+`Serport.DeviceName` (default `/dev/ttyUSB0`). It exposes `IOBoard.switch1`
+through `InBridge` and the serial-port interface through `SerportBridge`.
+
+### Remote — access to Local hardware
+
+Does not open the physical board or serial device. Instead, it creates
+`InGhost` and `SerportGhost` at the same instance paths. The Remote instance
+can read the shared switch state and perform serial-port operations through
+the EventBus. The current config expects Local and waits up to 30 seconds for
+it to become available.
+
+In the current configuration, both instances connect to the MQTT broker at
+`tcp://127.0.0.1:1883`. If they run on different machines, configure both to
+use the same reachable broker.
 
 ## Build
 
