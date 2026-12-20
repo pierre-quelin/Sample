@@ -1,53 +1,34 @@
 #!/bin/sh
+set -e
 
-# CMake path system vs custom
-if [ -d /opt/cmake ] ; then
-    CMAKE=/opt/cmake/bin/cmake
-else
-    CMAKE=cmake
-fi
+ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
+cd "$ROOT_DIR"
 
-# Description.xml check (validate + recurse)
-if [ -f "${0%/*}/../Description.xml" ] ; then
+if [ -f "$ROOT_DIR/Description.xml" ] ; then
    # shellcheck source=ResolveDescription.sh
-   . "${0%/*}/ResolveDescription.sh" || exit 1
-   if command -v python3 >/dev/null 2>&1 ; then
-      _PY=python3
-   elif command -v python >/dev/null 2>&1 ; then
-      _PY=python
-   else
-      echo "[ERROR] Python 3 required for Description check" >&2
-      exit 1
-   fi
-   $_PY "${0%/*}/Dependencies.py" -d "${0%/*}/../Description.xml" check || exit 1
+   . "$ROOT_DIR/tools/ResolveDescription.sh" || exit 1
+   if command -v python3 >/dev/null 2>&1 ; then _PY=python3; else _PY=python; fi
+   $_PY "$ROOT_DIR/tools/Dependencies.py" -d "$ROOT_DIR/Description.xml" check || exit 1
 fi
 
-# Construction de l'application
-if [ ! -d ${0%/*}/../build ] ; then
-{
-   echo "mkdir ${0%/*}/../build"
-   mkdir ${0%/*}/../build
-}
-fi
-if [ ! -d ${0%/*}/../dist ] ; then
-{
-   echo "mkdir ${0%/*}/../dist"
-   mkdir ${0%/*}/../dist
-}
+PRESET="${CMAKE_PRESET:-linux-gcc-release}"
+BIN_DIR="$ROOT_DIR/build/$PRESET"
+if [ ! -f "$BIN_DIR/CMakeCache.txt" ] ; then
+   cmake --preset "$PRESET"
 fi
 
-cd ${0%/*}/../build
+mkdir -p "$ROOT_DIR/build-check/cppcheck" "$ROOT_DIR/dist"
+cppcheck -j"$(nproc)" \
+   --cppcheck-build-dir="$ROOT_DIR/build-check/cppcheck" \
+   --project="$BIN_DIR/compile_commands.json" \
+   -i"$ROOT_DIR/lib" --suppress="*:*lib/*" \
+   -i"$ROOT_DIR/tests" --suppress="*:*tests/*" \
+   --enable=all --suppress=missingIncludeSystem --inconclusive --inline-suppr \
+   --xml --xml-version=2 2> "$ROOT_DIR/dist/cppcheck-result.xml"
 
-${CMAKE} -G "Unix Makefiles" ..
-if [ $? -ne 0 ]; then
-   exit 1;
-fi
-
-cd ../${0%/*}
-
-cppcheck --std=c++17 ../src \
-   -I../build/include \
-   --output-format=sarif --enable=all --suppress=missingIncludeSystem --inconclusive --output-file=../dist/cppcheck-results.sarif
-if [ $? -ne 0 ]; then
-   exit 1;
+if [ -f "$ROOT_DIR/tools/CppcheckSummary.py" ] ; then
+   python3 "$ROOT_DIR/tools/CppcheckSummary.py" \
+      --xml "$ROOT_DIR/dist/cppcheck-result.xml" \
+      --root "$ROOT_DIR" \
+      --artifact-name "sample-${BUILD_TARGET:-$PRESET}-cppcheck"
 fi

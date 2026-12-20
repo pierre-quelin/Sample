@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 if(NOT EXISTS "${CMAKE_SOURCE_DIR}/lib/Foundation/CMakeLists.txt")
-    message(FATAL_ERROR "lib/Foundation missing — run Build.bat fetch")
+    message(FATAL_ERROR "lib/Foundation missing — run Build.ps1 fetch")
 endif()
 
 add_subdirectory(lib/Foundation)
@@ -109,3 +109,15 @@ endfunction()
 
 sample_install_variant(local)
 sample_install_variant(remote)
+
+# Bundle Foundation license and third-party notices into dist/<target>/ (LGPL-3.0 compliance)
+foreach(_legal_file IN ITEMS
+    "${CMAKE_SOURCE_DIR}/lib/Foundation/LICENSE"
+    "${CMAKE_SOURCE_DIR}/lib/Foundation/COPYING.GPL3"
+    "${CMAKE_SOURCE_DIR}/lib/Foundation/THIRD_PARTY_NOTICES.md"
+    "${CMAKE_SOURCE_DIR}/lib/Foundation/src/tools/design/statemachine/_schemas/LICENSE-MIT"
+)
+    if(EXISTS "${_legal_file}")
+        install(FILES "${_legal_file}" DESTINATION ${SAMPLE_DIST_ROOT})
+    endif()
+endforeach()
