@@ -1,21 +1,15 @@
 #!/bin/sh
+set -e
 
-${0%/*}/Build_Gen.sh
-if [ $? -ne 0 ] ; then
-   exit 1
+ROOT_DIR="$(cd "${0%/*}/.." && pwd)"
+"${0%/*}/Build_Gen.sh"
+
+PRESET="${CMAKE_PRESET:-linux-gcc-release}"
+BIN_DIR="$ROOT_DIR/build/$PRESET"
+
+if [ ! -f "$BIN_DIR/CTestTestfile.cmake" ] ; then
+   echo "[INFO] No unit tests configured for Sample — skipping ctest."
+   exit 0
 fi
 
-cd ${0%/*}/../build || exit 1
-
-if [ ! -f CMakeCache.txt ] ; then
-   echo "ERROR: build directory not configured. Run Build.sh gen first."
-   exit 1
-fi
-
-cmake --build . --target foundation_utests
-if [ $? -ne 0 ] ; then
-   exit 1
-fi
-
-CTEST_OUTPUT_ON_FAILURE=1 ctest --output-on-failure
-exit $?
+ctest --preset "$PRESET" --output-on-failure

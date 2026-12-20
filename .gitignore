@@ -1,6 +1,11 @@
 build/
+build-cov/
+build-check/
+build-perf/
 dist/
 doc/html/
-lib/
+# Trees fetched via Description.xml (json, spdlog, boost, mcp2221a_hid, …)
+/lib/
 /.cproject
 /.project
+__pycache__/
