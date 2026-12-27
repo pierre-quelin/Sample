@@ -7,9 +7,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version tag (e.g. v0.1.0)'
-        required: true
+        description: 'Release version tag (optional for dry-run, e.g. v0.2.0)'
+        required: false
         type: string
+        default: ''
+      dry-run:
+        description: 'Run full release packaging without creating a GitHub Release'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -21,3 +27,5 @@ jobs:
       project-name: Sample
       version: ${{ inputs.version }}
       enable-arm64: true
+      enable-android-arm64: true
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || false }}

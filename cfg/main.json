@@ -57,11 +57,11 @@
       "DeviceName": "/dev/ttyUSB0",
       "Platform": {
          "Local": {
-            "InstanceOf": "tools::os::serport::Serport",
-            "Bridged": "tools::os::serport::SerportBridge"
+            "InstanceOf": "os::serport::Serport",
+            "Bridged": "os::serport::SerportBridge"
          },
          "Remote": {
-            "InstanceOf": "tools::os::serport::SerportGhost"
+            "InstanceOf": "os::serport::SerportGhost"
          }
       }
    }

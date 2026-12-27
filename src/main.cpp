@@ -33,9 +33,9 @@
 #include "tools/design/factory/LinkAll.hpp"
 #include "tools/design/ipc/EventBusBoot.hpp"
 #include "tools/design/time/TimeManagerByTimer.hpp"
-#include "tools/os/startup/LoggerBoot.hpp"
-#include "tools/os/startup/MainIni.hpp"
-#include "tools/os/timer/Timer.h"
+#include "os/startup/LoggerBoot.hpp"
+#include "os/startup/MainIni.hpp"
+#include "os/timer/Timer.h"
 #include "util/logger/Logger.hpp"
 
 #include <iostream>
@@ -47,10 +47,10 @@ using namespace util::logger;
 
 int main(int /*argc*/, char** /*argv*/)
 {
-    tools::os::startup::MainIni bootIni;
+    os::startup::MainIni bootIni;
     try
     {
-        bootIni = tools::os::startup::parseMainIni(tools::os::startup::resolveMainIniPath());
+        bootIni = os::startup::parseMainIni(os::startup::resolveMainIniPath());
     }
     catch (const std::exception& e)
     {
@@ -58,10 +58,10 @@ int main(int /*argc*/, char** /*argv*/)
         return 1;
     }
 
-    tools::os::startup::LoggerBoot loggerBoot;
+    os::startup::LoggerBoot loggerBoot;
     try
     {
-        loggerBoot = tools::os::startup::makeLoggerBoot(bootIni.loggerTokens);
+        loggerBoot = os::startup::makeLoggerBoot(bootIni.loggerTokens);
     }
     catch (const std::exception& e)
     {
@@ -88,7 +88,7 @@ int main(int /*argc*/, char** /*argv*/)
         app.config       = tools::design::config::createLocal(bootIni.cfgPath);
         app.logs         = logs;
         app.platformName = bootIni.platformName;
-        app.timer        = std::make_shared<tools::os::timer::Timer>();
+        app.timer        = std::make_shared<os::timer::Timer>();
         app.timer->start();
         app.timeManager = std::make_shared<tools::design::time::TimeManagerByTimer>(*app.timer);
         tools::design::install(app);
