@@ -3,6 +3,9 @@ cmake_minimum_required(VERSION 3.25)
 project(sample VERSION 1.0.0)
 
 include(${CMAKE_SOURCE_DIR}/tools/SampleDist.cmake)
+if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+    set(CMAKE_INSTALL_PREFIX "${SAMPLE_DIST_ROOT}" CACHE PATH "Install prefix" FORCE)
+endif()
 
 if(NOT CMAKE_CONFIGURATION_TYPES)
     if(NOT CMAKE_BUILD_TYPE)
@@ -57,6 +60,10 @@ endif()
 
 include(${CMAKE_SOURCE_DIR}/lib/Foundation/tools/FoundationLib.cmake)
 foundation_link_application(sample)
+target_include_directories(sample PRIVATE
+    "${CMAKE_BINARY_DIR}"
+    "${CMAKE_BINARY_DIR}/include"
+)
 
 if ($ENV{BUILD_TARGET} MATCHES "msvc[0-9]+" OR $ENV{BUILD_TARGET} STREQUAL "mingw64")
     target_link_libraries(sample PRIVATE ws2_32)

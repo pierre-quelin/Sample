@@ -14,6 +14,7 @@ jobs:
     with:
       project-name: Sample
       enable-arm64: true
+      enable-android-arm64: true
       enable-sanitizers: false
       enable-perf: false
       enable-coverage: false
