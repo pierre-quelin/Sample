@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(sample VERSION 1.0.0)
+project(sample VERSION 0.3.0)
 
 include(${CMAKE_SOURCE_DIR}/tools/SampleDist.cmake)
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
