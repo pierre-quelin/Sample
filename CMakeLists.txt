@@ -94,12 +94,12 @@ endif()
 # Same binary, two deploy folders — same main.json, different main.ini (platformName).
 function(sample_install_variant _subdir)
     install(TARGETS sample
-            RUNTIME DESTINATION ${SAMPLE_DIST_ROOT}/${_subdir})
+            RUNTIME DESTINATION ${_subdir})
     install(FILES ${CMAKE_SOURCE_DIR}/cfg/${_subdir}/main.ini
-            DESTINATION ${SAMPLE_DIST_ROOT}/${_subdir}
+            DESTINATION ${_subdir}
             COMPONENT CONFIGS)
     install(FILES ${CMAKE_SOURCE_DIR}/cfg/main.json
-            DESTINATION ${SAMPLE_DIST_ROOT}/${_subdir}/cfg
+            DESTINATION ${_subdir}/cfg
             COMPONENT CONFIGS)
     if(TARGET libusb::libusb)
         get_target_property(_LIBUSB_RUNTIME_DLL libusb::libusb IMPORTED_LOCATION_RELEASE)
@@ -108,7 +108,7 @@ function(sample_install_variant _subdir)
         endif()
         if(_LIBUSB_RUNTIME_DLL AND NOT _LIBUSB_RUNTIME_DLL MATCHES "NOTFOUND" AND EXISTS "${_LIBUSB_RUNTIME_DLL}")
             install(FILES "${_LIBUSB_RUNTIME_DLL}"
-                    DESTINATION ${SAMPLE_DIST_ROOT}/${_subdir}
+                    DESTINATION ${_subdir}
                     COMPONENT LIBRARIES)
         endif()
     endif()
@@ -125,7 +125,7 @@ foreach(_legal_file IN ITEMS
     "${CMAKE_SOURCE_DIR}/lib/Foundation/src/tools/design/statemachine/_schemas/LICENSE-MIT"
 )
     if(EXISTS "${_legal_file}")
-        install(FILES "${_legal_file}" DESTINATION ${SAMPLE_DIST_ROOT})
+        install(FILES "${_legal_file}" DESTINATION .)
     endif()
 endforeach()
 
