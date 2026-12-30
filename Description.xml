@@ -47,7 +47,7 @@
   <components>
     <component>
       <name>Foundation</name>
-      <version>0.2.0</version>
+      <version>0.3.0</version>
       <path>lib/Foundation</path>
       <source type="git" artifact="tree">https://github.com/pierre-quelin/Foundation.git</source>
       <build/>

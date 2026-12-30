@@ -45,6 +45,7 @@
 using namespace tools::design::factory;
 using namespace util::logger;
 
+/** @brief Bootstraps logging, configuration, EventBus, and configured global objects. */
 int main(int /*argc*/, char** /*argv*/)
 {
     os::startup::MainIni bootIni;
